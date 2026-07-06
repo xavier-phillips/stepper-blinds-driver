@@ -1,0 +1,1 @@
+Required pulling force 1.8kg
