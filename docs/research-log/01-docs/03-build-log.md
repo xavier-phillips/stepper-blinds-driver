@@ -9,3 +9,7 @@ bucket testing 1.8kg
 finished more CAD
 ordered the NEMA 17
 acquired DC power source
+
+# 6 jul
+
+ordered parts of amazon AU, need to go to jaycar tomorrow.
