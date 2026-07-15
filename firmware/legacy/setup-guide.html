@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#08090b">
+    <meta name="color-scheme" content="dark">
+    <title>Auto-Blinds — Setup</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2308090b'/%3E%3Crect x='7' y='7' width='18' height='2.4' rx='1.2' fill='%234f9dde'/%3E%3Crect x='7' y='13' width='18' height='2.4' rx='1.2' fill='%234f9dde' opacity='0.75'/%3E%3Crect x='7' y='19' width='11' height='2.4' rx='1.2' fill='%234f9dde' opacity='0.5'/%3E%3C/svg%3E">
+    <style>
+        :root {
+            --bg-color: #08090b;
+            --glass-bg: rgba(20, 22, 26, 0.68);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --accent: #4f9dde;
+            --accent-glow: rgba(79, 157, 222, 0.32);
+            --success: #2fd18f;
+            --success-glow: rgba(47, 209, 143, 0.32);
+            --danger: #f2564f;
+            --danger-glow: rgba(242, 86, 79, 0.3);
+            --text-main: #f3f4f5;
+            --text-muted: #98a0a8;
+            --text-subtle: #656c74;
+            --text-on-fill: #14100a;
+            --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", Consolas, "Liberation Mono", monospace;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: var(--font-sans);
+        }
+
+        /* Keyboard Accessibility - Focus States */
+        :focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+            border-radius: 4px;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            height: 100vh;
+            height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+            padding: 15px;
+        }
+
+        /* Dynamic Background */
+        .bg-gradient {
+            position: fixed;
+            width: 100vw;
+            height: 100vh;
+            background: radial-gradient(circle at center, var(--accent-glow) 0%, transparent 70%);
+            top: 0;
+            left: 0;
+            z-index: -1;
+            filter: blur(80px);
+            opacity: 0.6;
+            transition: background 1s ease;
+        }
+
+        body.success-mode .bg-gradient {
+            background: radial-gradient(circle at center, var(--success-glow) 0%, transparent 70%);
+        }
+
+        /* Brand row */
+        .brand-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            max-width: 500px;
+            margin-bottom: 14px;
+            padding: 0 3px;
+            position: relative;
+            z-index: 10;
+            animation: drop-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 1.4px;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+
+        .brand-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--accent);
+            flex-shrink: 0;
+        }
+
+        body.success-mode .brand-dot {
+            background: var(--success);
+        }
+
+        .step-counter {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: var(--text-subtle);
+            letter-spacing: 0.5px;
+        }
+
+        @keyframes drop-in {
+            from { opacity: 0; transform: translateY(-6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Top Progress Stepper */
+        .stepper {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            max-width: 500px;
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .stepper::before {
+            content: '';
+            position: absolute;
+            top: 14px;
+            left: 30px;
+            right: 30px;
+            height: 2px;
+            background: rgba(255,255,255,0.1);
+            z-index: -1;
+        }
+
+        .stepper-progress {
+            position: absolute;
+            top: 14px;
+            left: 30px;
+            right: 30px;
+            height: 2px;
+            background: var(--accent);
+            z-index: -1;
+            transition: width 0.4s ease;
+            width: 0%;
+            box-shadow: 0 0 10px var(--accent-glow);
+        }
+
+        body.success-mode .stepper-progress { background: var(--success); box-shadow: 0 0 10px var(--success-glow); }
+
+        .step-indicator {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            opacity: 0.5;
+            transition: opacity 0.3s ease;
+            width: 60px;
+        }
+
+        .step-indicator.active { opacity: 1; }
+        .step-indicator.done .step-circle {
+            background: var(--accent);
+            border-color: var(--accent);
+            box-shadow: 0 0 10px var(--accent-glow);
+        }
+
+        body.success-mode .step-indicator.done .step-circle {
+            background: var(--success);
+            border-color: var(--success);
+            box-shadow: 0 0 10px var(--success-glow);
+        }
+
+        .step-circle {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: var(--bg-color);
+            border: 2px solid rgba(255,255,255,0.2);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: var(--font-mono);
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .step-circle .check {
+            display: none;
+            width: 14px;
+            height: 14px;
+            stroke: var(--text-on-fill);
+            stroke-width: 3;
+            fill: none;
+        }
+
+        .step-indicator.done .step-circle .num { display: none; }
+        .step-indicator.done .step-circle .check { display: block; }
+
+        .step-label {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        /* Glassmorphism Card */
+        .card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid var(--glass-border);
+            border-radius: 22px;
+            width: 100%;
+            max-width: 500px;
+            padding: 26px;
+            position: relative;
+            box-shadow: 0 25px 50px -20px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.03);
+            display: flex;
+            flex-direction: column;
+            max-height: calc(100dvh - 130px);
+            animation: card-in 0.55s 0.05s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        @keyframes card-in {
+            from { opacity: 0; transform: translateY(16px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* Container that handles the fade stacking */
+        .step-container {
+            display: grid;
+            width: 100%;
+            flex: 1;
+            min-height: 0;
+        }
+
+        /* Each individual step panel */
+        .step-content {
+            grid-area: 1 / 1;
+            opacity: 0;
+            pointer-events: none;
+            visibility: hidden;
+            transform: translateY(10px) scale(0.98);
+            transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            padding-right: 5px;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(255,255,255,0.2) transparent;
+        }
+
+        .step-content::-webkit-scrollbar { width: 4px; }
+        .step-content::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 4px; }
+
+        .step-content.active {
+            opacity: 1;
+            pointer-events: auto;
+            visibility: visible;
+            transform: translateY(0) scale(1);
+        }
+
+        /* Typography & Content */
+        h1 {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            letter-spacing: -0.5px;
+            line-height: 1.2;
+            flex-shrink: 0;
+        }
+
+        p {
+            color: var(--text-muted);
+            font-size: 14px;
+            line-height: 1.5;
+            margin-bottom: 12px;
+        }
+
+        ul {
+            color: var(--text-muted);
+            font-size: 13px;
+            line-height: 1.5;
+            margin-bottom: 12px;
+            margin-left: 20px;
+        }
+        li { margin-bottom: 6px; }
+        li strong { color: #fff; }
+        code {
+            font-family: var(--font-mono);
+            background: rgba(255,255,255,0.06);
+            padding: 1px 5px;
+            border-radius: 4px;
+            font-size: 0.92em;
+            color: #fff;
+        }
+
+        .icon-container {
+            width: 100%;
+            height: 100px;
+            background-color: rgba(0,0,0,0.3);
+            border-radius: 12px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 1px solid var(--glass-border);
+            transition: all 0.3s;
+            flex-shrink: 0;
+        }
+
+        .icon-container svg {
+            width: 44px;
+            height: 44px;
+            fill: none;
+            stroke: var(--accent);
+            stroke-width: 1.5;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            filter: drop-shadow(0 0 8px var(--accent-glow));
+            transition: all 0.3s;
+        }
+
+        /* Note / callout component */
+        .note {
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+            padding: 9px 12px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-left: 2px solid var(--glass-border);
+            font-size: 12px;
+            line-height: 1.5;
+            margin-bottom: 12px;
+            flex-shrink: 0;
+            color: var(--text-muted);
+        }
+        .note svg {
+            width: 16px;
+            height: 16px;
+            flex-shrink: 0;
+            margin-top: 1px;
+            fill: none;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+        .note-label {
+            font-family: var(--font-mono);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-size: 10px;
+            display: block;
+            margin-bottom: 2px;
+        }
+        .note.tip { border-left-color: var(--success); }
+        .note.tip svg { stroke: var(--success); }
+        .note.tip .note-label { color: var(--success); }
+        .note.warning { border-left-color: var(--accent); }
+        .note.warning svg { stroke: var(--accent); }
+        .note.warning .note-label { color: var(--accent); }
+        .note.danger { border-left-color: var(--danger); }
+        .note.danger svg { stroke: var(--danger); }
+        .note.danger .note-label { color: var(--danger); }
+
+        /* Controls */
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            flex-wrap: wrap;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        button {
+            background: var(--accent);
+            color: var(--text-on-fill);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 14px 0 var(--accent-glow);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            flex: 1;
+            max-width: 160px;
+        }
+
+        button svg {
+            width: 16px;
+            height: 16px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            flex-shrink: 0;
+        }
+
+        button:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(79, 157, 222, 0.55); }
+        button:active { transform: translateY(0); }
+        button:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+        button.secondary {
+            background: transparent;
+            box-shadow: none;
+            color: var(--text-muted);
+            padding: 10px 14px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        button.secondary:hover { color: var(--text-main); background: rgba(255,255,255,0.05); transform: translateY(-2px); }
+
+        /* Custom UI Elements */
+        .input-group {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+            width: 100%;
+            padding: 4px;
+            flex-shrink: 0;
+        }
+
+        .input-group input {
+            flex: 1;
+            background: rgba(0,0,0,0.4);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 8px;
+            padding: 14px;
+            color: white;
+            font-size: 18px;
+            font-weight: 600;
+            outline: none;
+            text-align: center;
+            font-family: var(--font-mono);
+            letter-spacing: 4px;
+            transition: all 0.2s;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.3);
+        }
+
+        .input-group input::placeholder { color: var(--text-subtle); letter-spacing: 4px; font-weight: 400; }
+
+        .input-group input:focus, .input-group input:focus-visible {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+            outline: none;
+        }
+
+        /* --- Dynamic Height Clamping for Viewport Fitting --- */
+        @media (max-height: 700px) {
+            .brand-row { margin-bottom: 10px; }
+            .card { padding: 18px; max-height: calc(100dvh - 95px); border-radius: 16px; }
+            .icon-container { height: 75px; margin-bottom: 12px; border-radius: 10px; }
+            .icon-container svg { width: 36px; height: 36px; }
+            h1 { font-size: 18px; margin-bottom: 8px; }
+            p { font-size: 13px; margin-bottom: 10px; line-height: 1.4; }
+            ul { font-size: 12px; margin-bottom: 10px; margin-left: 15px; line-height: 1.4; }
+            .controls { margin-top: 10px; padding-top: 10px; }
+            button { padding: 8px 16px; font-size: 13px; }
+            .stepper { margin-bottom: 15px; max-width: 450px; }
+            .step-circle { width: 24px; height: 24px; font-size: 10px; }
+            .step-label { font-size: 10px; }
+        }
+
+        @media (max-height: 550px) {
+            .brand-row { display: none; }
+            .icon-container { display: none; }
+            .stepper { display: none; }
+            .card { max-height: calc(100dvh - 20px); }
+            p { margin-bottom: 8px; }
+        }
+
+        /* Responsive Breakpoints (Width) */
+        @media (max-width: 500px) {
+            .step-label { display: none; }
+            .stepper { max-width: 90%; }
+            .brand-row { max-width: 90%; }
+        }
+        @media (max-width: 400px) {
+            .controls { flex-direction: column-reverse; }
+            button { max-width: 100%; width: 100%; }
+            .step-counter { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-gradient"></div>
+
+    <!-- Brand row -->
+    <div class="brand-row">
+        <div class="brand"><span class="brand-dot" aria-hidden="true"></span>Auto&#8209;Blinds Setup</div>
+        <div class="step-counter" id="step-counter" aria-hidden="true">01 / 05</div>
+    </div>
+
+    <!-- Progress Stepper -->
+    <div class="stepper" role="group" aria-label="Setup Progress">
+        <div class="stepper-progress" id="progress-bar"></div>
+        <div class="step-indicator active done" id="ind-0">
+            <div class="step-circle" aria-hidden="true"><span class="num">1</span><svg class="check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+            <div class="step-label">Prep</div>
+        </div>
+        <div class="step-indicator" id="ind-1">
+            <div class="step-circle" aria-hidden="true"><span class="num">2</span><svg class="check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+            <div class="step-label">Upload</div>
+        </div>
+        <div class="step-indicator" id="ind-2">
+            <div class="step-circle" aria-hidden="true"><span class="num">3</span><svg class="check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+            <div class="step-label">Calibrate</div>
+        </div>
+        <div class="step-indicator" id="ind-3">
+            <div class="step-circle" aria-hidden="true"><span class="num">4</span><svg class="check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+            <div class="step-label">Matter</div>
+        </div>
+        <div class="step-indicator" id="ind-4">
+            <div class="step-circle" aria-hidden="true"><span class="num">5</span><svg class="check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+            <div class="step-label">Done</div>
+        </div>
+    </div>
+
+    <main class="card">
+        <!-- Fade-in Grid -->
+        <div class="step-container" id="slider">
+
+            <!-- Step 1: Prep -->
+            <div class="step-content active" role="region" aria-labelledby="step0-title">
+                <div class="icon-container">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <rect x="4" y="4" width="16" height="16" rx="2" ry="2"></rect>
+                        <rect x="9" y="9" width="6" height="6"></rect>
+                        <line x1="9" y1="1" x2="9" y2="4"></line>
+                        <line x1="15" y1="1" x2="15" y2="4"></line>
+                        <line x1="9" y1="20" x2="9" y2="23"></line>
+                        <line x1="15" y1="20" x2="15" y2="23"></line>
+                        <line x1="20" y1="9" x2="23" y2="9"></line>
+                        <line x1="20" y1="14" x2="23" y2="14"></line>
+                        <line x1="1" y1="9" x2="4" y2="9"></line>
+                        <line x1="1" y1="14" x2="4" y2="14"></line>
+                    </svg>
+                </div>
+                <h1 id="step0-title">1. Prep Firmware</h1>
+                <p>Connect your ESP32-C6 via USB and open <code>auto-blinds.ino</code> in the Arduino IDE (ensure all files are in a folder named exactly <code>auto-blinds</code>).</p>
+                <ul>
+                    <li><strong>Boards Manager:</strong> Install <code>esp32</code> package (<b>v3.3.5+ required</b> for Matter).</li>
+                    <li><strong>Libraries:</strong> Install <code>TMCStepper</code> and <code>FastAccelStepper</code>.</li>
+                    <li><strong>Hardware Setup:</strong> Connect the TMC2209 UART pin to the ESP32 pin specified in <code>Config.h</code> (default Pin 18).</li>
+                </ul>
+            </div>
+
+            <!-- Step 2: Upload -->
+            <div class="step-content" role="region" aria-labelledby="step1-title">
+                <div class="icon-container">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <polyline points="16 16 12 12 8 16"></polyline>
+                        <line x1="12" y1="12" x2="12" y2="21"></line>
+                        <path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"></path>
+                    </svg>
+                </div>
+                <h1 id="step1-title">2. Upload & Save Code</h1>
+                <ul>
+                    <li><strong>Board:</strong> <code>ESP32C6 Dev Module</code></li>
+                    <li><strong>Partition Scheme:</strong> <code>Huge APP</code></li>
+                    <li><strong>USB CDC On Boot:</strong> <code>Enabled</code></li>
+                    <li><strong>Erase All Flash:</strong> <code>Enabled</code> (for first upload only)</li>
+                </ul>
+                <p style="margin-top:-5px; font-size:13px; font-weight:500;">Click <b>Upload</b>.</p>
+                <div class="note tip">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                    <div><span class="note-label">Important</span>Open the Serial Monitor immediately after uploading to find your 11-digit Matter setup code.</div>
+                </div>
+                <div class="input-group">
+                    <input type="text" class="safekeeping-matter-code" placeholder="MATTER CODE" maxlength="11" autocomplete="off" title="11-digit Matter Setup Code">
+                </div>
+            </div>
+
+            <!-- Step 3: Calibrate -->
+            <div class="step-content" role="region" aria-labelledby="step2-title">
+                <div class="icon-container">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="M12 2v20M17 7l-5-5-5 5M17 17l-5 5-5-5"></path>
+                    </svg>
+                </div>
+                <h1 id="step2-title">3. Power & Calibrate</h1>
+                <div class="note warning">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                    <div><span class="note-label">Mount First</span>Fully mount the blind in your window before continuing.</div>
+                </div>
+                <p>Disconnect USB and plug in the 12V power supply. The blind will run an <strong>Autonomous Sensorless Sweep</strong>:</p>
+                <ol style="font-size: 13px; color: var(--text-muted); margin-left: 20px; line-height: 1.5; margin-bottom: 12px;">
+                    <li style="margin-bottom: 4px;">Probes clearance and auto-tunes sensors.</li>
+                    <li style="margin-bottom: 4px;">Rolls up to find the physical top limit.</li>
+                    <li style="margin-bottom: 4px;">Unspools down to find the bottom limit.</li>
+                </ol>
+                <p>Calibration is now permanently locked in!</p>
+            </div>
+
+            <!-- Step 4: Matter -->
+            <div class="step-content" role="region" aria-labelledby="step3-title">
+                <div class="icon-container">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                        <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                    </svg>
+                </div>
+                <h1 id="step3-title">4. Smart Home</h1>
+                <p>Pair the blind to your smart home ecosystem (Apple Home, Google Home, SmartThings, etc.).</p>
+                <p>Select <b>Add Device</b>, choose the Matter integration, and enter your 11-digit setup code.</p>
+                <div class="input-group" style="margin-top: 15px;">
+                    <input type="text" class="safekeeping-matter-code" placeholder="MATTER CODE" maxlength="11" autocomplete="off" title="11-digit Matter Setup Code">
+                </div>
+            </div>
+
+            <!-- Step 5: Done -->
+            <div class="step-content" role="region" aria-labelledby="step4-title-done">
+                <div class="icon-container" id="icon-done" style="border-color: var(--success);">
+                    <svg viewBox="0 0 24 24" style="stroke: var(--success); filter: drop-shadow(0 0 8px var(--success-glow));" aria-hidden="true" focusable="false">
+                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                        <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                    </svg>
+                </div>
+                <h1 id="step4-title-done">All Set!</h1>
+                <p>Your Auto-Blind is ready. Bounds are mapped slightly inside physical stops for silent operation.</p>
+                
+                <div class="note tip" style="margin-top: 15px;">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg>
+                    <div><span class="note-label">Recalibrate</span>To install on a different window, perform a <b>5-rapid-boot</b> sequence (plug in 2s, unplug, repeat 5x). This wipes memory and triggers a new sweep.</div>
+                </div>
+
+                <button class="secondary" onclick="startAgain()" style="margin-top: 10px; width: 100%; max-width: 100%;">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
+                    Setup Another Device
+                </button>
+            </div>
+
+        </div>
+
+        <div class="controls">
+            <button class="secondary" id="btn-prev" style="visibility: hidden;" onclick="prev()">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                Back
+            </button>
+            <button id="btn-next" onclick="next()">
+                Next Step
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </button>
+        </div>
+    </main>
+
+    <script>
+        let currentStep = parseInt(localStorage.getItem('autoblinds_step')) || 0;
+        const totalSteps = 5;
+        const contents = document.querySelectorAll('.step-content');
+        const btnNext = document.getElementById('btn-next');
+        const btnPrev = document.getElementById('btn-prev');
+        const stepCounter = document.getElementById('step-counter');
+
+        function updateUI() {
+            contents.forEach((step, index) => {
+                if (index === currentStep) step.classList.add('active');
+                else step.classList.remove('active');
+            });
+
+            // Map the current step straight to the stepper bar logic (max index is 4)
+            let progressIdx = currentStep > 4 ? 4 : currentStep;
+            
+            // Constrain width calculation to perfectly meet the center of each circle 
+            // by taking the absolute track width (100% minus the left and right CSS offsets of 60px)
+            document.getElementById('progress-bar').style.width = `calc((100% - 60px) * ${progressIdx / 4})`;
+
+            for(let i=0; i<5; i++) {
+                let ind = document.getElementById('ind-'+i);
+                if(i <= progressIdx) ind.classList.add('active');
+                else ind.classList.remove('active');
+
+                if(i <= progressIdx) ind.classList.add('done');
+                else ind.classList.remove('done');
+            }
+
+            if (stepCounter) {
+                stepCounter.textContent = currentStep === totalSteps - 1
+                    ? 'Complete'
+                    : String(progressIdx + 1).padStart(2, '0') + ' / 05';
+            }
+
+            btnPrev.style.visibility = currentStep === 0 ? 'hidden' : 'visible';
+
+            if (currentStep === totalSteps - 1) {
+                btnNext.style.display = 'none';
+                btnPrev.style.display = 'flex';
+                document.body.classList.add('success-mode');
+            } else {
+                btnNext.style.display = 'flex';
+                btnPrev.style.display = 'flex';
+                document.body.classList.remove('success-mode');
+            }
+        }
+
+        function next() {
+            if (currentStep < totalSteps - 1) {
+                currentStep++;
+                localStorage.setItem('autoblinds_step', currentStep);
+                updateUI();
+            }
+        }
+
+        function prev() {
+            if (currentStep > 0) {
+                currentStep--;
+                localStorage.setItem('autoblinds_step', currentStep);
+                updateUI();
+            }
+        }
+
+        function startAgain() {
+            currentStep = 0;
+            localStorage.setItem('autoblinds_step', currentStep);
+            
+            // Clear saved codes for the new device
+            localStorage.removeItem('autoblinds_matter_code');
+            matterCodeBoxes.forEach(box => box.value = '');
+            
+            updateUI();
+        }
+
+        // --- Safekeeping Sync ---
+        const matterCodeBoxes = document.querySelectorAll('.safekeeping-matter-code');
+
+        function syncMatterCode(val) {
+            const cleaned = val.replace(/[^0-9]/g, '').substring(0, 11);
+            localStorage.setItem('autoblinds_matter_code', cleaned);
+            matterCodeBoxes.forEach(box => {
+                if (box.value !== cleaned) box.value = cleaned;
+            });
+        }
+
+        matterCodeBoxes.forEach(box => {
+            box.addEventListener('input', (e) => {
+                const start = e.target.selectionStart;
+                const end = e.target.selectionEnd;
+                syncMatterCode(e.target.value);
+                if (document.activeElement === e.target) {
+                    try { e.target.setSelectionRange(start, end); } catch(err) {}
+                }
+            });
+        });
+
+        const savedMatterCode = localStorage.getItem('autoblinds_matter_code');
+        if (savedMatterCode) syncMatterCode(savedMatterCode);
+
+        updateUI();
+    </script>
+</body>
+</html>
