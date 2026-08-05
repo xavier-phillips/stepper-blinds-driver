@@ -75,7 +75,7 @@ Commercial options have some limitations:
 | **Type**               | Personal project (no course/folio behind it)                     |
 | ---------------------- | ---------------------------------------------------------------- |
 | **Duration**           | Started ~30 June 2026, ongoing                                   |
-| **Budget**             | $90.42 true project cost (target: <$100)                         |
+| **Budget**             | $79.11 true project cost (target: <$100)                         |
 | **Mechanism**          | Beaded-chain actuation, positional control (e.g. set to 50%)     |
 | **MCU / Control**      | ESP32-C6 Mini Dev Board (Serial CLI Firmware v1.0)               |
 | **Motor / driver**     | NEMA 17 Stepper Motor (34mm, 1.5A) + TMC2209 V2.0 Stepper Driver |
@@ -101,7 +101,7 @@ Commercial options have some limitations:
 | Area                   | Skills and tools                                                                                                                                                 |
 | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Mechanical design      | Onshape CAD - hot-swappable cog/sprocket mount for the beaded chain, compact enclosure                                                                           |
-| PCB design             | KiCad - custom PCB for final product (goal #7); V1 currently using off-the-shelf breakouts (TMC2209 driver module, MP1584EN buck converter) on a prototype board |
+| PCB design             | KiCad - custom two-layer PCB, manufactured by JLCPCB; the first prototype used off-the-shelf breakouts (TMC2209 driver module, MP1584EN buck converter) on a perfboard |
 | Embedded programming   | C++ / Arduino on ESP32 (Non-blocking stepper driver integration)                                                                                                 |
 | Smart home integration | Google Home or Home Assistant, for scheduled automations                                                                                                         |
 | Manufacturing          | 3D printing                                                                                                                                                      |
@@ -128,7 +128,7 @@ Commercial options have some limitations:
 
 Overall, the magnitude of these sounds is also proportional to the RPM of the motor, so a slower RPM motor is ideal (and has the additional advantage of making the change in light level more gradual)
 
-| Rank | Motor Setup | Category | Torque (Nm) | Max RPM | RPM Notes | Self-Locking | Approx. Noise Level (dB) | Dimensions (mm) | Volume (cm³) |
+| Rank | Motor Setup | Category | Torque (Nm) | Max RPM | RPM Notes | Self-Locking | Approx. Noise Level (dB) | Dimensions (mm) | Volume (cmÂ³) |
 |---|---|---|---|---|---|---|---|---|---|
 | 1 | NEMA 17 (Standard 42mm) + TMC2209 | Stepper | 0.40 | 400 | Variable | No | 38 | 42.3 x 42.3 x 40.0 | 71.57 |
 | 2 | JGY-370 Worm Gear Motor (12V) | Brushed DC | 1.00 | 40 | Gearbox Fixed | Yes | 42 | 76.8 x 32.0 x 25.2 | 61.93 |
@@ -180,18 +180,15 @@ I decided to use a custom PCB because I wanted to make multiple of the device, a
 | NEMA 17 Stepper Motor (34mm, 1.5A) | Amazon AU | 1 | 1 | $20.99 | $20.99 |
 | TMC2209 V2.0 Stepper Driver | Amazon AU | 5 | 1 | $37.03 | $7.41 |
 | MP1584EN 3A DC-DC Buck Converter | Amazon AU | 15 | 1 | $18.87 | $1.26 |
-| Double Sided PCB Prototype Board (5x7cm) | Amazon AU | 20 | 1 | $11.29 | $0.56 |
+| Custom 2-Layer PCB | JLCPCB | 5 | 1 | $2.00 | $0.40 |
 | M3 Button Head Screw Kit | Amazon AU | 300 | 8 | $10.99 | $0.29 |
 | M3 Nylon Standoffs & Nuts Kit | Amazon AU | 320 | 4 | $12.99 | $0.16 |
 | 3M VHB Double Sided Tape | Amazon AU | 33m | 10 cm | $12.99 | $0.04 |
 | 2.1mmx5.5mm DC Power Jack (Panel Mount) | Amazon AU | 30 | 1 | $16.89 | $0.56 |
-| 40-Pin Female Header Strip (2.54mm) | Jaycar Electronics | 2 | 2 | $5.00 | $5.00 |
-| 40-Pin Header Terminal Strip (2.54mm) | Jaycar Electronics | 1 | 1 | $1.45 | $1.45 |
-| 100µF 50V Electrolytic Capacitor (Polarized) | Jaycar Electronics | 1 | 1 | $1.00 | $1.00 |
-| 60/40 Rosin Core Solder 0.71mm | Jaycar Electronics | 15g | Variable | $4.70 | $4.70 |
+| 100ÂµF 50V Electrolytic Capacitor (Polarized) | Jaycar Electronics | 1 | 1 | $1.00 | $1.00 |
+| 60/40 Rosin Core Solder 0.71mm | Workshop | 15g | Variable | $0.00 | $0.00 |
 | 24 AWG Solid Core Hookup Wire | Workshop | N/A | Variable | $0.00 | $0.00 |
-| Heat Shrink Tubing | Workshop | N/A | Variable | $0.00 | $0.00 |
-| **Totals** | | | | **$201.19** | **$90.42** |
+| **Totals** | | | | **$180.75** | **$79.11** |
 
 ---
 
@@ -395,6 +392,8 @@ I also learned KiCAD from scratch during this project, which was a great learnin
 ## Documentation
 
 - Firmware Code: [`/firmware`](firmware/)
+- Legacy Matter Firmware (v4.1): [`/firmware/legacy`](firmware/legacy/)
+- Research Log: [`/docs/research-log`](docs/research-log/)
 - PCB (Schematic + Gerbers): [`/hardware/pcb`](hardware/pcb/)
 - CAD Files: [`/hardware/cad`](hardware/cad/)
 
