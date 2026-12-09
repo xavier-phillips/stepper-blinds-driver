@@ -1,3 +1,7 @@
+---
+name: stepper-blinds-driver
+description: An ultra-quiet NEMA 17 retrofit driver for beaded-chain roller blinds.
+---
 <div align="center">
 
 # stepper-blinds-driver
