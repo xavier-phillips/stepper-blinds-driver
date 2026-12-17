@@ -132,7 +132,7 @@ Commercial options have some limitations:
 
 Overall, the magnitude of these sounds is also proportional to the RPM of the motor, so a slower RPM motor is ideal (and has the additional advantage of making the change in light level more gradual)
 
-| Rank | Motor Setup | Category | Torque (Nm) | Max RPM | RPM Notes | Self-Locking | Approx. Noise Level (dB) | Dimensions (mm) | Volume (cmÂ³) |
+| Rank | Motor Setup | Category | Torque (Nm) | Max RPM | RPM Notes | Self-Locking | Approx. Noise Level (dB) | Dimensions (mm) | Volume (cm³) |
 |---|---|---|---|---|---|---|---|---|---|
 | 1 | NEMA 17 (Standard 42mm) + TMC2209 | Stepper | 0.40 | 400 | Variable | No | 38 | 42.3 x 42.3 x 40.0 | 71.57 |
 | 2 | JGY-370 Worm Gear Motor (12V) | Brushed DC | 1.00 | 40 | Gearbox Fixed | Yes | 42 | 76.8 x 32.0 x 25.2 | 61.93 |
@@ -189,7 +189,7 @@ I decided to use a custom PCB because I wanted to make multiple of the device, a
 | M3 Nylon Standoffs & Nuts Kit | Amazon AU | 320 | 4 | $12.99 | $0.16 |
 | 3M VHB Double Sided Tape | Amazon AU | 33m | 10 cm | $12.99 | $0.04 |
 | 2.1mmx5.5mm DC Power Jack (Panel Mount) | Amazon AU | 30 | 1 | $16.89 | $0.56 |
-| 100ÂµF 50V Electrolytic Capacitor (Polarized) | Jaycar Electronics | 1 | 1 | $1.00 | $1.00 |
+| 100µF 50V Electrolytic Capacitor (Polarized) | Jaycar Electronics | 1 | 1 | $1.00 | $1.00 |
 | 60/40 Rosin Core Solder 0.71mm | Workshop | 15g | Variable | $0.00 | $0.00 |
 | 24 AWG Solid Core Hookup Wire | Workshop | N/A | Variable | $0.00 | $0.00 |
 | **Totals** | | | | **$180.75** | **$79.11** |
